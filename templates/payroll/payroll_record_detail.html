@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Record Detail – {{ record.employee.full_name }}{% endblock %}
+{% block page_title %}Payroll Record Detail{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-4 gap-3">
+  <a href="{% url 'payroll_record_list' record.payroll_run.pk %}" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i> Back
+  </a>
+  <div class="flex-grow-1">
+    <h1 class="mb-0" style="font-size:1.4rem;font-weight:700">{{ record.employee.full_name }}</h1>
+    <small class="text-muted">{{ record.payroll_run.period_label }} · {{ record.employee.employee_code }}</small>
+  </div>
+  <a href="{% url 'salary_slip' record.pk %}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-printer me-1"></i> Print Slip
+  </a>
+  {% if user.is_staff and record.payroll_run.status == 'Draft' %}
+  <a href="{% url 'payroll_record_edit' record.pk %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-pencil me-1"></i> Edit
+  </a>
+  {% endif %}
+</div>
+
+<div class="row g-3 justify-content-center">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header bg-white">
+        <span class="fw-bold small"><i class="bi bi-receipt me-2 text-primary"></i>Salary Breakdown</span>
+      </div>
+      <div class="card-body">
+        <table class="table table-borderless mb-0">
+          <tr>
+            <td class="text-muted">Basic Salary</td>
+            <td class="text-end fw-semibold">{{ record.basic_salary|intcomma }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Allowance</td>
+            <td class="text-end fw-semibold">{{ record.allowance|intcomma }}</td>
+          </tr>
+          <tr class="border-top">
+            <td class="fw-semibold">Gross Salary</td>
+            <td class="text-end fw-semibold">{{ record.gross_salary|intcomma }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted text-danger">Deduction</td>
+            <td class="text-end fw-semibold text-danger">– {{ record.deduction|intcomma }}</td>
+          </tr>
+          <tr class="border-top table-success">
+            <td class="fw-bold fs-5">Net Salary</td>
+            <td class="text-end fw-bold fs-5 text-success">{{ record.net_salary|intcomma }}</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-header bg-white">
+        <span class="fw-bold small"><i class="bi bi-info-circle me-2 text-secondary"></i>Payment Info</span>
+      </div>
+      <div class="card-body small">
+        <dl class="row mb-0">
+          <dt class="col-5 text-muted fw-normal">Status</dt>
+          <dd class="col-7"><span class="badge badge-{{ record.payment_status|lower }}">{{ record.payment_status }}</span></dd>
+
+          <dt class="col-5 text-muted fw-normal">Payment Date</dt>
+          <dd class="col-7">{{ record.payment_date|date:"M d, Y"|default:"–" }}</dd>
+
+          <dt class="col-5 text-muted fw-normal">Method</dt>
+          <dd class="col-7">{{ record.payment_method|default:"–" }}</dd>
+
+          <dt class="col-5 text-muted fw-normal">Remarks</dt>
+          <dd class="col-7">{{ record.remarks|default:"–" }}</dd>
+
+          <dt class="col-5 text-muted fw-normal">Created</dt>
+          <dd class="col-7">{{ record.created_at|date:"M d, Y H:i" }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

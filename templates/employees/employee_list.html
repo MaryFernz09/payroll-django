@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Employees – Company Payroll{% endblock %}
+{% block page_title %}Employees{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-start">
+  <div>
+    <h1>Employees</h1>
+    <p>{{ total_count }} employee{{ total_count|pluralize }} found.</p>
+  </div>
+  {% if user.is_staff or user.is_superuser %}
+  <a href="{% url 'employee_create' %}" class="btn btn-primary">
+    <i class="bi bi-person-plus me-1"></i> Add Employee
+  </a>
+  {% endif %}
+</div>
+
+<!-- ── Search & Filter ────────────────────────── -->
+<div class="card mb-3">
+  <div class="card-body py-3">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">Search</label>
+        <input type="text" name="q" value="{{ query }}" class="form-control"
+               placeholder="Name, code, email…" />
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">Department</label>
+        <select name="department" class="form-select">
+          <option value="">All Departments</option>
+          {% for department in departments %}
+            <option value="{{ department.pk }}" {% if dept_filter == department.pk|stringformat:"s" %}selected{% endif %}>{{ department.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">Status</label>
+        <select name="status" class="form-select">
+          <option value="">All</option>
+          <option value="Active" {% if status_filter == 'Active' %}selected{% endif %}>Active</option>
+          <option value="Inactive" {% if status_filter == 'Inactive' %}selected{% endif %}>Inactive</option>
+        </select>
+      </div>
+      <div class="col-md-auto">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a href="{% url 'employee_list' %}" class="btn btn-outline-secondary ms-1">Clear</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Table ──────────────────────────────────── -->
+<div class="card">
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead class="table-light">
+        <tr>
+          <th class="ps-4">Code</th>
+          <th>Name</th>
+          <th>Department</th>
+          <th>Designation</th>
+          <th>Net Salary</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for emp in page_obj %}
+        <tr>
+          <td class="ps-4"><code class="text-primary">{{ emp.employee_code }}</code></td>
+          <td class="fw-semibold">{{ emp.full_name }}</td>
+          <td class="text-muted small">{{ emp.department }}</td>
+          <td class="text-muted small">{{ emp.designation }}</td>
+          <td>
+            {% if emp.salary_structure %}
+              <span class="fw-semibold">{{ emp.salary_structure.net_salary|intcomma }}</span>
+            {% else %}
+              <span class="text-muted small">Not set</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge badge-{{ emp.employment_status|lower }}">{{ emp.employment_status }}</span>
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{% url 'employee_detail' emp.pk %}" class="btn btn-sm btn-outline-primary" title="View">
+                <i class="bi bi-eye"></i>
+              </a>
+              {% if user.is_staff or user.is_superuser %}
+              <a href="{% url 'employee_edit' emp.pk %}" class="btn btn-sm btn-outline-secondary" title="Edit">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <a href="{% url 'salary_structure_edit' emp.pk %}" class="btn btn-sm btn-outline-success" title="Salary">
+                <i class="bi bi-cash"></i>
+              </a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center py-5 text-muted">
+            <i class="bi bi-people fs-1 d-block mb-2"></i>
+            No employees found. {% if user.is_staff %}<a href="{% url 'employee_create' %}">Add the first one</a>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <div class="card-footer bg-white border-top-0 d-flex justify-content-between align-items-center">
+    <small class="text-muted">
+      Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    </small>
+    <nav>
+      <ul class="pagination pagination-sm mb-0">
+        {% if page_obj.has_previous %}
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&status={{ status_filter }}&department={{ dept_filter }}">‹</a></li>
+        {% endif %}
+        {% for num in page_obj.paginator.page_range %}
+          {% if page_obj.number == num %}
+            <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+          {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+            <li class="page-item"><a class="page-link" href="?page={{ num }}&q={{ query }}&status={{ status_filter }}&department={{ dept_filter }}">{{ num }}</a></li>
+          {% endif %}
+        {% endfor %}
+        {% if page_obj.has_next %}
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}&status={{ status_filter }}&department={{ dept_filter }}">›</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

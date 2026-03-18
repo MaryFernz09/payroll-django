@@ -1,0 +1,15 @@
+version: '3.8'
+services:
+  app:
+    build: .
+    volumes:
+      - .:/django
+    ports:
+      - "8000:8000"
+    image: app:django
+    container_name: django_app_container
+    command: gunicorn --bind 0.0.0.0:8000 company_payroll.wsgi:application
+  
+
+
+

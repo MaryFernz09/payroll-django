@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Salary Structures – Company Payroll{% endblock %}
+{% block page_title %}Salary Structures{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Salary Structures</h1>
+  <p>Manage salary components for all active employees.</p>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead class="table-light">
+        <tr>
+          <th class="ps-4">Employee</th>
+          <th>Department</th>
+          <th class="text-end">Basic Salary</th>
+          <th class="text-end">Allowance</th>
+          <th class="text-end">Deduction</th>
+          <th class="text-end">Net Salary</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for emp in employees %}
+        <tr>
+          <td class="ps-4">
+            <a href="{% url 'employee_detail' emp.pk %}" class="fw-semibold text-decoration-none">
+              {{ emp.full_name }}
+            </a>
+            <div class="text-muted small">{{ emp.employee_code }}</div>
+          </td>
+          <td class="text-muted small">{{ emp.department }}</td>
+          {% if emp.salary_structure %}
+          <td class="text-end">{{ emp.salary_structure.basic_salary|intcomma }}</td>
+          <td class="text-end">{{ emp.salary_structure.allowance|intcomma }}</td>
+          <td class="text-end text-danger">{{ emp.salary_structure.default_deduction|intcomma }}</td>
+          <td class="text-end fw-bold text-success">{{ emp.salary_structure.net_salary|intcomma }}</td>
+          {% else %}
+          <td colspan="4" class="text-center text-muted small fst-italic">No structure defined</td>
+          {% endif %}
+          <td>
+            {% if user.is_staff or user.is_superuser %}
+            <a href="{% url 'salary_structure_edit' emp.pk %}" class="btn btn-sm btn-outline-{% if emp.salary_structure %}secondary{% else %}primary{% endif %}">
+              <i class="bi bi-{% if emp.salary_structure %}pencil{% else %}plus{% endif %}"></i>
+              {{ emp.salary_structure|yesno:"Edit,Set Up" }}
+            </a>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center text-muted py-4">No active employees found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

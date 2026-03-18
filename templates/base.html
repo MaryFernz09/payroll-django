@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Company Payroll{% endblock %}</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+  <style>
+    :root {
+      --sidebar-width: 240px;
+      --sidebar-bg: #1a2438;
+      --sidebar-accent: #3b82f6;
+      --sidebar-hover: rgba(59,130,246,.15);
+      --topbar-height: 58px;
+    }
+
+    body { background: #f4f6fb; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+    /* Sidebar */
+    #sidebar {
+      width: var(--sidebar-width);
+      min-height: 100vh;
+      background: var(--sidebar-bg);
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 1040;
+      display: flex;
+      flex-direction: column;
+      transition: width .25s ease;
+    }
+
+    .sidebar-brand {
+      padding: 1.1rem 1.25rem;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+    }
+    .sidebar-brand h5 { color: #fff; font-weight: 700; font-size: .95rem; margin: 0; }
+    .sidebar-brand small { color: #93c5fd; font-size: .72rem; }
+
+    .sidebar-nav { flex: 1; padding: .75rem 0; overflow-y: auto; }
+    .sidebar-label {
+      color: rgba(255,255,255,.35);
+      font-size: .67rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: .65rem 1.25rem .25rem;
+    }
+
+    .sidebar-nav .nav-link {
+      color: rgba(255,255,255,.72);
+      padding: .55rem 1.25rem;
+      border-radius: 0;
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      font-size: .875rem;
+      transition: background .15s, color .15s;
+    }
+    .sidebar-nav .nav-link:hover,
+    .sidebar-nav .nav-link.active {
+      background: var(--sidebar-hover);
+      color: #fff;
+      border-left: 3px solid var(--sidebar-accent);
+    }
+    .sidebar-nav .nav-link i { font-size: 1rem; width: 1.2rem; text-align: center; }
+
+    /* Top bar */
+    #topbar {
+      position: fixed;
+      top: 0;
+      left: var(--sidebar-width);
+      right: 0;
+      height: var(--topbar-height);
+      background: #fff;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      padding: 0 1.5rem;
+      z-index: 1030;
+      gap: 1rem;
+    }
+
+    /* Main content */
+    #main-content {
+      margin-left: var(--sidebar-width);
+      padding-top: calc(var(--topbar-height) + 1.5rem);
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+      padding-bottom: 2rem;
+      min-height: 100vh;
+    }
+
+    /* Cards */
+    .stat-card {
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.07);
+      transition: box-shadow .2s;
+    }
+    .stat-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.1); }
+
+    .card { border: none; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.07); }
+
+    /* Badge overrides */
+    .badge-active { background: #d1fae5; color: #065f46; }
+    .badge-inactive { background: #fee2e2; color: #991b1b; }
+    .badge-paid { background: #d1fae5; color: #065f46; }
+    .badge-pending { background: #fef3c7; color: #92400e; }
+    .badge-draft { background: #e0e7ff; color: #3730a3; }
+    .badge-finalized { background: #d1fae5; color: #065f46; }
+
+    /* Tables */
+    .table th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: #6b7280; font-weight: 600; border-top: none; }
+    .table td { vertical-align: middle; }
+
+    /* Page header */
+    .page-header { margin-bottom: 1.5rem; }
+    .page-header h1 { font-size: 1.4rem; font-weight: 700; color: #111827; }
+    .page-header p { color: #6b7280; font-size: .9rem; margin: 0; }
+
+    /* Alerts */
+    .alert { border: none; border-radius: 10px; }
+
+    @media (max-width: 768px) {
+      #sidebar { width: 0; overflow: hidden; }
+      #topbar, #main-content { left: 0; margin-left: 0; }
+    }
+
+    /* Print styles for salary slip */
+    @media print {
+      #sidebar, #topbar, .no-print { display: none !important; }
+      #main-content { margin-left: 0; padding-top: 0; }
+    }
+  </style>
+
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<!-- ── Sidebar ─────────────────────────────────── -->
+<nav id="sidebar">
+  <div class="sidebar-brand">
+    <h5><i class="bi bi-mortarboard-fill text-primary me-2"></i>Payroll</h5>
+    <small>Management System</small>
+  </div>
+
+  <div class="sidebar-nav">
+    <span class="sidebar-label">Main</span>
+    <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+      <i class="bi bi-speedometer2"></i> Dashboard
+    </a>
+
+    <span class="sidebar-label">Employees</span>
+    <a href="{% url 'employee_list' %}" class="nav-link {% if 'employee' in request.resolver_match.url_name %}active{% endif %}">
+      <i class="bi bi-people"></i> Employees
+    </a>
+    <a href="{% url 'salary_structure_list' %}" class="nav-link {% if request.resolver_match.url_name == 'salary_structure_list' %}active{% endif %}">
+      <i class="bi bi-cash-stack"></i> Salary Structures
+    </a>
+
+    <span class="sidebar-label">Payroll</span>
+    <a href="{% url 'payroll_run_list' %}" class="nav-link {% if request.resolver_match.url_name == 'payroll_run_list' %}active{% endif %}">
+      <i class="bi bi-calendar3"></i> Payroll Runs
+    </a>
+    <a href="{% url 'generate_payroll' %}" class="nav-link {% if request.resolver_match.url_name == 'generate_payroll' %}active{% endif %}">
+      <i class="bi bi-plus-circle"></i> Generate Payroll
+    </a>
+
+    {% if user.is_staff or user.is_superuser %}
+    <span class="sidebar-label">Admin</span>
+    <a href="{% url 'user_list' %}" class="nav-link {% if 'user' in request.resolver_match.url_name %}active{% endif %}">
+      <i class="bi bi-person-lock"></i> Users
+    </a>
+    <a href="/admin/" class="nav-link" target="_blank">
+      <i class="bi bi-gear"></i> Django Admin
+    </a>
+    {% endif %}
+  </div>
+
+  <div class="p-3" style="border-top: 1px solid rgba(255,255,255,.07)">
+    <small class="text-muted" style="color: rgba(255,255,255,.35) !important; font-size:.72rem;">
+      Logged in as <strong style="color:rgba(255,255,255,.6)">{{ user.username }}</strong>
+    </small>
+  </div>
+</nav>
+
+<!-- ── Top bar ─────────────────────────────────── -->
+<div id="topbar">
+  <span class="fw-semibold text-muted fs-6 me-auto">{% block page_title %}Dashboard{% endblock %}</span>
+
+  <a href="{% url 'password_change' %}" class="btn btn-sm btn-outline-secondary me-1">
+    <i class="bi bi-key"></i> Change Password
+  </a>
+  <form method="post" action="{% url 'logout' %}" class="d-inline">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-sm btn-outline-danger">
+      <i class="bi bi-box-arrow-right"></i> Logout
+    </button>
+  </form>
+</div>
+
+<!-- ── Main Content ────────────────────────────── -->
+<main id="main-content">
+
+  {% if messages %}
+    <div class="mb-3">
+      {% for msg in messages %}
+        <div class="alert alert-{{ msg.tags|default:'info' }} alert-dismissible fade show" role="alert">
+          {{ msg }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+{% else %}
+  {% block content_unauth %}{% endblock %}
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

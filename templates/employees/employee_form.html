@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Employee – Company Payroll{% endblock %}
+{% block page_title %}{{ action }} Employee{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="d-flex align-items-center mb-3 gap-3">
+      <a href="{% url 'employee_list' %}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back
+      </a>
+      <div class="page-header mb-0">
+        <h1>{{ action }} Employee</h1>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body p-4">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Employee Code <span class="text-danger">*</span></label>
+              <input type="text" name="employee_code" class="form-control"
+                     value="{{ employee.employee_code|default:form_data.employee_code|default:'' }}"
+                     placeholder="e.g. EMP001"
+                     {% if action == 'Edit' %}readonly{% endif %} required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">First Name <span class="text-danger">*</span></label>
+              <input type="text" name="first_name" class="form-control"
+                     value="{{ employee.first_name|default:form_data.first_name|default:'' }}" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Last Name <span class="text-danger">*</span></label>
+              <input type="text" name="last_name" class="form-control"
+                     value="{{ employee.last_name|default:form_data.last_name|default:'' }}" required />
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Email <span class="text-danger">*</span></label>
+              <input type="email" name="email" class="form-control"
+                     value="{{ employee.email|default:form_data.email|default:'' }}" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Phone</label>
+              <input type="text" name="phone" class="form-control"
+                     value="{{ employee.phone|default:form_data.phone|default:'' }}" />
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Department <span class="text-danger">*</span></label>
+              <select name="department" class="form-select" required>
+                <option value="">Select Department</option>
+                {% for department in departments %}
+                  <option value="{{ department.pk }}" {% if employee.department_id == department.pk or form_data.department == department.pk|stringformat:"s" %}selected{% endif %}>{{ department.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Designation <span class="text-danger">*</span></label>
+              <select name="designation" class="form-select" required>
+                <option value="">Select Designation</option>
+                {% for designation in designations %}
+                  <option value="{{ designation.pk }}" {% if employee.designation_id == designation.pk or form_data.designation == designation.pk|stringformat:"s" %}selected{% endif %}>
+                    {{ designation.name }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Joining Date <span class="text-danger">*</span></label>
+              <input type="date" name="joining_date" class="form-control"
+                     value="{{ employee.joining_date|date:'Y-m-d'|default:form_data.joining_date|default:'' }}" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Employment Status</label>
+              <select name="employment_status" class="form-select">
+                {% for val, label in status_choices %}
+                  <option value="{{ val }}" {% if employee.employment_status == val or form_data.employment_status == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Employment Type</label>
+              <select name="employment_type" class="form-select">
+                {% for val, label in employment_types %}
+                  <option value="{{ val }}" {% if employee.employment_type == val or form_data.employment_type == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Payment Method</label>
+              <select name="payment_method" class="form-select">
+                {% for val, label in payment_choices %}
+                  <option value="{{ val }}" {% if employee.payment_method == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary px-4">
+              <i class="bi bi-check-lg me-1"></i> {{ action }} Employee
+            </button>
+            <a href="{% url 'employee_list' %}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

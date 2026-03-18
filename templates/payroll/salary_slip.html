@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salary Slip - {{ record.employee.full_name }} - {{ record.payroll_run.period_label }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    @page {
+      size: A4;
+      margin: 10mm;
+    }
+
+    :root {
+      --ink: #14213d;
+      --muted: #6b7280;
+      --line: #d7deea;
+      --panel: #f7f9fc;
+      --accent: #0f766e;
+      --accent-soft: #dff7f3;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at top right, rgba(20, 33, 61, 0.08), transparent 28%),
+        linear-gradient(180deg, #eef3f9 0%, #f7f9fc 100%);
+      color: var(--ink);
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .page-wrap {
+      max-width: 820px;
+      margin: 18px auto;
+      padding: 0 12px;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .slip {
+      background: #fff;
+      border: 1px solid rgba(20, 33, 61, 0.08);
+      border-radius: 20px;
+      box-shadow: 0 18px 48px rgba(20, 33, 61, 0.12);
+      overflow: hidden;
+    }
+
+    .slip-head {
+      padding: 20px 24px 14px;
+      color: #fff;
+      background:
+        radial-gradient(circle at top right, rgba(255, 255, 255, 0.18), transparent 26%),
+        linear-gradient(135deg, #14213d 0%, #1f3b68 100%);
+    }
+
+    .slip-head-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 4px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .school-name {
+      margin: 10px 0 4px;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.05;
+    }
+
+    .subline {
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 12px;
+    }
+
+    .period-box {
+      min-width: 180px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(6px);
+      text-align: right;
+    }
+
+    .period-box .label {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .period-box .value {
+      margin-top: 6px;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .summary-card {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .summary-card .label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .summary-card .value {
+      margin-top: 4px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .slip-body {
+      padding: 18px 24px 14px;
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .info-card,
+    .money-card,
+    .remarks-card,
+    .signature-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+    }
+
+    .card-head {
+      padding: 10px 14px 0;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .info-table,
+    .money-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .info-table td,
+    .money-table td,
+    .money-table th {
+      padding: 8px 14px;
+      vertical-align: top;
+    }
+
+    .info-table tr + tr td,
+    .money-table tbody tr + tr td,
+    .money-table tfoot td {
+      border-top: 1px solid var(--line);
+    }
+
+    .info-table td:first-child,
+    .money-table th:first-child,
+    .money-table td:first-child {
+      color: var(--muted);
+      width: 46%;
+    }
+
+    .money-table th {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .money-table th:last-child,
+    .money-table td:last-child {
+      text-align: right;
+      width: 30%;
+    }
+
+    .money-table tfoot td {
+      font-weight: 700;
+      background: rgba(20, 33, 61, 0.03);
+    }
+
+    .deduction-total {
+      color: #b91c1c;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .status-paid {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .status-pending {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .bottom-grid.single {
+      grid-template-columns: 1fr;
+    }
+
+    .remarks-card {
+      padding: 12px 14px;
+      min-height: 72px;
+    }
+
+    .remarks-card p {
+      margin: 8px 0 0;
+      color: var(--ink);
+    }
+
+    .net-pay-card {
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid #bce9e2;
+      background: linear-gradient(135deg, #effcf8 0%, #dff7f3 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100px;
+    }
+
+    .net-pay-card .label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .net-pay-card .formula {
+      margin-top: 4px;
+      color: #4b5563;
+      font-size: 11px;
+    }
+
+    .net-pay-card .amount {
+      margin-top: 8px;
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1;
+      color: #065f46;
+      text-align: right;
+    }
+
+    .signature-card {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: #fff;
+    }
+
+    .signature-line {
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .slip-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 24px 16px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    @media (max-width: 767.98px) {
+      .slip-head-top,
+      .section-grid,
+      .bottom-grid,
+      .signature-card,
+      .summary-strip {
+        grid-template-columns: 1fr;
+        display: grid;
+      }
+
+      .period-box {
+        text-align: left;
+        min-width: 0;
+      }
+
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+    }
+
+    @media print {
+      @page {
+        size: A4;
+        margin: 6mm;
+      }
+
+      body {
+        background: #fff;
+        font-size: 10px;
+        line-height: 1.2;
+      }
+
+      .page-wrap {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .slip-container,
+      .page-wrap,
+      .slip {
+        width: 100%;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .slip {
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      .slip-head {
+        padding: 10px 14px 8px;
+      }
+
+      .school-name {
+        font-size: 18px;
+        margin: 6px 0 2px;
+      }
+
+      .period-box .value {
+        font-size: 16px;
+      }
+
+      .period-box {
+        padding: 10px 12px;
+      }
+
+      .summary-card .value {
+        font-size: 13px;
+      }
+
+      .slip-body {
+        padding: 8px 14px 8px;
+      }
+
+      .summary-strip,
+      .section-grid,
+      .bottom-grid {
+        gap: 8px;
+      }
+
+      .info-table td,
+      .money-table td,
+      .money-table th {
+        padding: 4px 8px;
+      }
+
+      .card-head {
+        padding: 7px 8px 0;
+        font-size: 9px;
+      }
+
+      .remarks-card,
+      .net-pay-card {
+        min-height: 0;
+      }
+
+      .remarks-card {
+        padding: 8px 10px;
+      }
+
+      .remarks-card p {
+        margin-top: 4px;
+        font-size: 10px;
+      }
+
+      .net-pay-card {
+        padding: 10px;
+      }
+
+      .net-pay-card .amount {
+        font-size: 20px;
+      }
+
+      .signature-card {
+        margin-top: 8px;
+        padding: 8px 10px;
+      }
+
+      .signature-line {
+        padding-top: 14px;
+        font-size: 9px;
+      }
+
+      .slip-foot {
+        padding: 6px 14px 8px;
+        font-size: 9px;
+      }
+
+      .subline,
+      .slip-foot {
+        color: #5b6475;
+      }
+
+      .slip-foot span:last-child {
+        display: none;
+      }
+
+      table {
+        margin-bottom: 0 !important;
+      }
+
+      p,
+      h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      h6 {
+        margin-bottom: 0;
+      }
+
+      .slip,
+      .info-card,
+      .money-card,
+      .remarks-card,
+      .signature-card,
+      .net-pay-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="toolbar no-print">
+      <a href="{% url 'payroll_record_list' record.payroll_run.pk %}" class="btn btn-sm btn-outline-secondary">
+        Back
+      </a>
+      <button onclick="window.print()" class="btn btn-sm btn-primary">
+        Print Salary Slip
+      </button>
+    </div>
+
+    <div class="slip">
+      <div class="slip-head">
+        <div class="slip-head-top">
+          <div>
+            <span class="eyebrow">Payroll Statement</span>
+            <h1 class="school-name">{{ company_name }}</h1>
+            <div class="subline">Employee salary slip generated for official payroll records.</div>
+          </div>
+          <div class="period-box">
+            <div class="label">Pay Period</div>
+            <div class="value">{{ record.payroll_run.period_label }}</div>
+          </div>
+        </div>
+
+        <div class="summary-strip">
+          <div class="summary-card">
+            <div class="label">Employee</div>
+            <div class="value">{{ record.employee.full_name }}</div>
+          </div>
+          <div class="summary-card">
+            <div class="label">Employee Code</div>
+            <div class="value">{{ record.employee.employee_code }}</div>
+          </div>
+          <div class="summary-card">
+            <div class="label">Net Pay</div>
+            <div class="value">{{ record.net_salary }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slip-body">
+        <div class="section-grid">
+          <div class="info-card">
+            <div class="card-head">Employee Details</div>
+            <table class="info-table">
+              <tr>
+                <td>Name</td>
+                <td class="fw-semibold">{{ record.employee.full_name }}</td>
+              </tr>
+              <tr>
+                <td>Department</td>
+                <td>{{ record.employee.department }}</td>
+              </tr>
+              <tr>
+                <td>Designation</td>
+                <td>{{ record.employee.designation }}</td>
+              </tr>
+              <tr>
+                <td>Email</td>
+                <td>{{ record.employee.email }}</td>
+              </tr>
+            </table>
+          </div>
+
+          <div class="info-card">
+            <div class="card-head">Payment Details</div>
+            <table class="info-table">
+              <tr>
+                <td>Status</td>
+                <td>
+                  {% if record.payment_status == 'Paid' %}
+                    <span class="status-pill status-paid">Paid</span>
+                  {% else %}
+                    <span class="status-pill status-pending">Pending</span>
+                  {% endif %}
+                </td>
+              </tr>
+              <tr>
+                <td>Method</td>
+                <td>{{ record.payment_method|default:record.employee.payment_method }}</td>
+              </tr>
+              <tr>
+                <td>Payment Date</td>
+                <td>{{ record.payment_date|date:"M d, Y"|default:"Not paid yet" }}</td>
+              </tr>
+              <tr>
+                <td>Generated</td>
+                <td>{{ record.created_at|date:"M d, Y" }}</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-grid">
+          <div class="money-card">
+            <div class="card-head">Earnings</div>
+            <table class="money-table">
+              <thead>
+                <tr>
+                  <th>Component</th>
+                  <th>Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Basic Salary</td>
+                  <td>{{ record.basic_salary }}</td>
+                </tr>
+                <tr>
+                  <td>Allowance</td>
+                  <td>{{ record.allowance }}</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td>Gross Salary</td>
+                  <td>{{ record.gross_salary }}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="money-card">
+            <div class="card-head">Deductions</div>
+            <table class="money-table">
+              <thead>
+                <tr>
+                  <th>Component</th>
+                  <th>Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Total Deduction</td>
+                  <td class="deduction-total">{{ record.deduction }}</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td>Total</td>
+                  <td class="deduction-total">{{ record.deduction }}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="bottom-grid{% if not record.remarks %} single{% endif %}">
+          {% if record.remarks %}
+          <div class="remarks-card">
+            <div class="card-head">Remarks</div>
+            <p>{{ record.remarks }}</p>
+          </div>
+          {% endif %}
+          <div class="net-pay-card">
+            <div>
+              <div class="label">Net Pay</div>
+              <div class="formula">Gross salary minus total deductions</div>
+            </div>
+            <div class="amount">{{ record.net_salary }}</div>
+          </div>
+        </div>
+
+        <div class="signature-card">
+          <div class="signature-line">Prepared By</div>
+          <div class="signature-line">Employee Signature</div>
+        </div>
+      </div>
+
+      <div class="slip-foot">
+        <span>Generated by {{ company_name }} Payroll System</span>
+        <span>This document is intended to fit on a single A4 page.</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Salary Structure – {{ employee.full_name }}{% endblock %}
+{% block page_title %}Salary Structure{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="d-flex align-items-center mb-3 gap-3">
+      <a href="{% url 'employee_detail' employee.pk %}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back
+      </a>
+      <div class="page-header mb-0">
+        <h1>{{ is_edit|yesno:"Edit,Define" }} Salary Structure</h1>
+        <p>{{ employee.full_name }} · {{ employee.employee_code }}</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body p-4">
+        <form method="post" id="salaryForm">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Basic Salary <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text">$</span>
+              <input type="number" name="basic_salary" id="basic" class="form-control"
+                     value="{{ salary_structure.basic_salary|default:'0' }}"
+                     step="0.01" min="0" required oninput="calculate()" />
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Allowance</label>
+            <div class="input-group">
+              <span class="input-group-text">$</span>
+              <input type="number" name="allowance" id="allowance" class="form-control"
+                     value="{{ salary_structure.allowance|default:'0' }}"
+                     step="0.01" min="0" oninput="calculate()" />
+            </div>
+            <small class="text-muted">Housing, transport, medical, etc.</small>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Default Deduction</label>
+            <div class="input-group">
+              <span class="input-group-text">$</span>
+              <input type="number" name="default_deduction" id="deduction" class="form-control"
+                     value="{{ salary_structure.default_deduction|default:'0' }}"
+                     step="0.01" min="0" oninput="calculate()" />
+            </div>
+            <small class="text-muted">Tax, provident fund, etc.</small>
+          </div>
+
+          <!-- Live calculation preview -->
+          <div class="card bg-light border-0 mb-4">
+            <div class="card-body py-3">
+              <div class="d-flex justify-content-between small text-muted mb-1">
+                <span>Gross Salary (Basic + Allowance)</span>
+                <span class="fw-semibold text-dark" id="gross_preview">0.00</span>
+              </div>
+              <div class="d-flex justify-content-between small text-muted mb-1">
+                <span>Total Deduction</span>
+                <span class="fw-semibold text-danger" id="ded_preview">– 0.00</span>
+              </div>
+              <hr class="my-2" />
+              <div class="d-flex justify-content-between fw-bold">
+                <span>Net Salary</span>
+                <span class="text-success" id="net_preview">0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4">
+              <i class="bi bi-check-lg me-1"></i> Save Structure
+            </button>
+            <a href="{% url 'employee_detail' employee.pk %}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function calculate() {
+  const basic = parseFloat(document.getElementById('basic').value) || 0;
+  const allowance = parseFloat(document.getElementById('allowance').value) || 0;
+  const deduction = parseFloat(document.getElementById('deduction').value) || 0;
+  const gross = basic + allowance;
+  const net = gross - deduction;
+  document.getElementById('gross_preview').textContent = gross.toLocaleString('en-US', {minimumFractionDigits: 2});
+  document.getElementById('ded_preview').textContent = '– ' + deduction.toLocaleString('en-US', {minimumFractionDigits: 2});
+  document.getElementById('net_preview').textContent = net.toLocaleString('en-US', {minimumFractionDigits: 2});
+}
+calculate(); // init on load
+</script>
+{% endblock %}

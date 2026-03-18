@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Access Denied – Company Payroll{% endblock %}
+{% block page_title %}Access Denied{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-body text-center p-5">
+        <div class="mb-4">
+          <i class="bi bi-shield-lock text-danger" style="font-size: 4rem;"></i>
+        </div>
+        <h2 class="card-title mb-3">Access Denied</h2>
+        <p class="card-text text-muted mb-4">
+          You don't have the necessary permissions to access this page.
+        </p>
+        <div class="alert alert-warning">
+          <strong>Please contact your administrator</strong> if you believe this is an error.
+        </div>
+        <div class="mt-4">
+          <a href="{% url 'dashboard' %}" class="btn btn-primary">
+            <i class="bi bi-house me-2"></i>Go to Dashboard
+          </a>
+          <a href="javascript:history.back()" class="btn btn-secondary ms-2">
+            <i class="bi bi-arrow-left me-2"></i>Go Back
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Generate Payroll – Company Payroll{% endblock %}
+{% block page_title %}Generate Payroll{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="page-header">
+      <h1>Generate Payroll</h1>
+      <p>Create a payroll run for a specific month and year.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-body p-4">
+        <div class="alert alert-info border-0 small mb-4">
+          <i class="bi bi-info-circle me-2"></i>
+          This will create payroll records for <strong>all active employees</strong> who have a salary structure defined.
+          Only one payroll run is allowed per month.
+        </div>
+
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Month <span class="text-danger">*</span></label>
+              <select name="month" class="form-select" required>
+                {% for val, label in months %}
+                  <option value="{{ val }}" {% if val == current_month %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Year <span class="text-danger">*</span></label>
+              <select name="year" class="form-select" required>
+                {% for y in years %}
+                  <option value="{{ y }}" {% if y == current_year %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-success px-4"
+                    onclick="return confirm('Generate payroll for selected period?')">
+              <i class="bi bi-play-circle me-1"></i> Generate Payroll
+            </button>
+            <a href="{% url 'payroll_run_list' %}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
